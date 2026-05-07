@@ -163,11 +163,10 @@ class GildedRose:
 
 ## 진행 체크리스트
 
-- [ ] Phase 1: 전체 테스트 케이스 작성 및 통과 확인
-- [ ] Phase 2: 상수 추출 + 표현 정리 (테스트 통과 확인)
-- [ ] Phase 3: 메서드 분리 (테스트 통과 확인)
-- [ ] Phase 4: 전략 패턴 도입 (테스트 통과 확인)
-- [ ] (선택) Conjured 아이템 구현 및 테스트 추가
+- [x] Phase 1: 전체 테스트 케이스 작성 및 통과 확인 (24개, branch: phase1)
+- [x] Phase 2: 상수 추출 + 표현 정리 (테스트 통과 확인, branch: phase2)
+- [x] Phase 3: OCP 기반 전략 패턴 도입 (테스트 통과 확인, branch: phase3)
+- [x] Phase 4: Conjured 아이템 구현 및 테스트 추가 (31개, branch: phase4)
 
 ---
 
