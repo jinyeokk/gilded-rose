@@ -3,37 +3,65 @@ BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert"
 SULFURAS = "Sulfuras, Hand of Ragnaros"
 
 
+class ItemUpdater:
+    def update(self, item) -> None:
+        raise NotImplementedError
+
+
+class NormalItemUpdater(ItemUpdater):
+    def update(self, item):
+        item.sell_in -= 1
+        item.quality -= 1
+        if item.sell_in < 0:
+            item.quality -= 1
+        item.quality = max(0, item.quality)
+
+
+class AgedBrieUpdater(ItemUpdater):
+    def update(self, item):
+        item.sell_in -= 1
+        item.quality += 1
+        if item.sell_in < 0:
+            item.quality += 1
+        item.quality = min(50, item.quality)
+
+
+class BackstagePassUpdater(ItemUpdater):
+    def update(self, item):
+        item.sell_in -= 1
+        if item.sell_in < 0:
+            item.quality = 0
+            return
+        item.quality += 1
+        if item.sell_in < 10:
+            item.quality += 1
+        if item.sell_in < 5:
+            item.quality += 1
+        item.quality = min(50, item.quality)
+
+
+class SulfurasUpdater(ItemUpdater):
+    def update(self, item):
+        pass
+
+
+UPDATER_REGISTRY: dict = {
+    AGED_BRIE:        AgedBrieUpdater(),
+    BACKSTAGE_PASSES: BackstagePassUpdater(),
+    SULFURAS:         SulfurasUpdater(),
+}
+
+_DEFAULT_UPDATER = NormalItemUpdater()
+
+
 class GildedRose(object):
     def __init__(self, items):
         self.items = items
 
     def update_quality(self):
         for item in self.items:
-            if item.name != AGED_BRIE and item.name != BACKSTAGE_PASSES:
-                if item.quality > 0:
-                    if item.name != SULFURAS:
-                        item.quality = item.quality - 1
-            else:
-                if item.quality < 50:
-                    item.quality = item.quality + 1
-                    if item.name == BACKSTAGE_PASSES:
-                        if item.sell_in < 11 and item.quality < 50:
-                            item.quality = item.quality + 1
-                        if item.sell_in < 6 and item.quality < 50:
-                            item.quality = item.quality + 1
-            if item.name != SULFURAS:
-                item.sell_in = item.sell_in - 1
-            if item.sell_in < 0:
-                if item.name != AGED_BRIE:
-                    if item.name != BACKSTAGE_PASSES:
-                        if item.quality > 0:
-                            if item.name != SULFURAS:
-                                item.quality = item.quality - 1
-                    else:
-                        item.quality = 0
-                else:
-                    if item.quality < 50:
-                        item.quality = item.quality + 1
+            updater = UPDATER_REGISTRY.get(item.name, _DEFAULT_UPDATER)
+            updater.update(item)
 
 
 class Item:
