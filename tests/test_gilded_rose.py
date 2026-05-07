@@ -61,6 +61,24 @@ class TestBackstagePasses:
         assert item.quality == expected_quality
 
 
+class TestConjured:
+    ITEM_NAME = "Conjured Mana Cake"
+
+    @pytest.mark.parametrize("sell_in, quality, expected_sell_in, expected_quality", [
+        (5,  10, 4,  8),   # 판매기한 전, quality -2
+        (0,  10, -1, 6),   # sell_in 0 -> -1, quality -4
+        (-1, 10, -2, 6),   # 기한 초과, quality -4
+        (5,  1,  4,  0),   # -2이나 0 하한
+        (-1, 1,  -2, 0),   # -4이나 0 하한
+        (5,  0,  4,  0),   # quality 0 유지
+        (-1, 3,  -2, 0),   # -4이나 0 하한
+    ])
+    def test_conjured(self, sell_in, quality, expected_sell_in, expected_quality):
+        item = run_update(self.ITEM_NAME, sell_in, quality)
+        assert item.sell_in == expected_sell_in
+        assert item.quality == expected_quality
+
+
 class TestSulfuras:
     ITEM_NAME = "Sulfuras, Hand of Ragnaros"
 

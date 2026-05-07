@@ -1,6 +1,7 @@
 AGED_BRIE = "Aged Brie"
 BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert"
 SULFURAS = "Sulfuras, Hand of Ragnaros"
+CONJURED = "Conjured Mana Cake"
 
 
 class ItemUpdater:
@@ -45,10 +46,20 @@ class SulfurasUpdater(ItemUpdater):
         pass
 
 
+class ConjuredItemUpdater(ItemUpdater):
+    def update(self, item):
+        item.sell_in -= 1
+        item.quality -= 2
+        if item.sell_in < 0:
+            item.quality -= 2
+        item.quality = max(0, item.quality)
+
+
 UPDATER_REGISTRY: dict = {
     AGED_BRIE:        AgedBrieUpdater(),
     BACKSTAGE_PASSES: BackstagePassUpdater(),
     SULFURAS:         SulfurasUpdater(),
+    CONJURED:         ConjuredItemUpdater(),
 }
 
 _DEFAULT_UPDATER = NormalItemUpdater()
